@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#58 Password Generator — Beginner</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#111827;color:#e5e7eb}
+header{display:flex;gap:14px;align-items:center;padding:20px 28px;border-bottom:3px solid #a3e635;background:#0b1220}
+.logo{width:48px;height:48px}h1{margin:0;font-size:24px}header p{margin:4px 0;color:#a3e635}
+main{max-width:860px;margin:28px auto;padding:0 18px}.card{background:#1f2937;border:1px solid #374151;border-radius:10px;padding:22px;margin-bottom:18px}
+#out{font-size:20px;word-break:break-all;background:#030712;padding:18px;border-radius:8px;min-height:62px;color:#bef264}
+button{background:#a3e635;color:#111827;border:0;padding:12px 18px;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit}
+button.alt{background:#374151;color:#fff}label{display:block;margin:14px 0}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input[type=range]{width:100%} .meter{height:12px;background:#374151;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#ef4444;transition:.3s}
+li{word-break:break-all;margin:8px 0}.warn{color:#fbbf24;font-size:13px}footer{text-align:center;padding:24px;color:#9ca3af}
+@media(max-width:600px){h1{font-size:19px}#out{font-size:16px}}
+</style></head><body>
+<header><svg class="logo" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="30" rx="5" fill="#a3e635"/><path d="M20 26v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#e5e7eb" stroke-width="6"/><circle cx="32" cy="40" r="5" fill="#111827"/></svg>
+<div><h1>#58 Password Generator</h1><p>Beginner &middot; TOUSI 152 Projects</p></div></header>
+<main><section class="card"><div id="out">Click Generate</div>
+<div class="row"><button id="gen">Generate Password</button><button class="alt" id="copy">Copy</button><span id="msg"></span></div>
+<label>Length: <b id="lenVal">16</b> <input type="range" id="len" min="6" max="64" value="16"></label>
+<label><input type="checkbox" id="lower" checked> Lowercase a-z</label>
+<label><input type="checkbox" id="upper" checked> Uppercase A-Z</label>
+<label><input type="checkbox" id="digits" checked> Digits 0-9</label>
+<label><input type="checkbox" id="symbols" checked> Symbols !@#$%^&amp;*</label>
+<label><input type="checkbox" id="exclude"> Exclude ambiguous (0 O 1 l I)</label>
+<p>Strength: <b id="strengthLabel">—</b> &middot; Entropy approx <span id="entropy">0</span> bits</p>
+<div class="meter"><i id="meter"></i></div><p id="err" style="color:#f87171"></p></section>
+<section class="card"><h2>Session History</h2><p class="warn">History is session-only in memory. It is NOT stored in localStorage and disappears on refresh. Do not share passwords.</p>
+<ul id="history"></ul><button class="alt" id="clear">Clear History</button></section></main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script>
+const $=id=>document.getElementById(id);let history=[];
+function charset(){let s="";if($("lower").checked)s+="abcdefghijklmnopqrstuvwxyz";if($("upper").checked)s+="ABCDEFGHIJKLMNOPQRSTUVWXYZ";if($("digits").checked)s+="0123456789";if($("symbols").checked)s+="!@#$%^&*()-_=+[]{}<>?";if($("exclude").checked)s=s.replace(/[0O1lI]/g,"");return s;}
+function secureIndex(max){const a=new Uint32Array(1);const limit=Math.floor(4294967296/max)*max;do{crypto.getRandomValues(a);}while(a[0]>=limit);return a[0]%max;}
+function generate(){const cs=charset();$("err").textContent="";if(!cs){$("err").textContent="Select at least one character type.";return;}
+const len=+$("len").value;let pw="";for(let i=0;i<len;i++)pw+=cs[secureIndex(cs.length)];
+$("out").textContent=pw;history.unshift(pw);renderHistory();updateStrength(pw,cs.length);}
+function updateStrength(pw,csSize){const bits=Math.round(pw.length*Math.log2(csSize||1));$("entropy").textContent=bits;
+let pct=Math.min(100,bits/1.2),label="Weak",color="#ef4444";
+if(bits>=90){label="Excellent";color="#a3e635";}else if(bits>=65){label="Strong";color="#22c55e";}else if(bits>=45){label="Fair";color="#f59e0b";}
+$("strengthLabel").textContent=label;$("meter").style.width=pct+"%";$("meter").style.background=color;}
+function renderHistory(){$("history").innerHTML=history.slice(0,10).map(p=>"<li>"+p.replace(/</g,"&lt;")+"</li>").join("")||"<li>No passwords yet.</li>";}
+$("len").oninput=()=>{$("lenVal").textContent=$("len").value;};
+$("gen").onclick=generate;
+$("copy").onclick=async()=>{const t=$("out").textContent;if(!t||t==="Click Generate"){$("msg").textContent="Generate first.";return;}
+try{await navigator.clipboard.writeText(t);$("msg").textContent="Copied.";}catch(e){$("msg").textContent="Copy failed — select manually.";}};
+$("clear").onclick=()=>{history=[];renderHistory();$("msg").textContent="History cleared.";};
+renderHistory();generate();
+</script></body></html>
